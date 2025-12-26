@@ -13,7 +13,7 @@ If you want someone to help you with this implementation, just open an issue.
 
 
 ### Notice
-This project is currently a **Proof of Concept (PoC)** for an MCP server tailored for ESP-IDF workflows. 
+This project is currently a **Proof of Concept (PoC)** for an MCP server tailored for ESP-IDF workflows.
 
 **Current Capabilities:**
 *   Supports basic ESP-IDF project build commands.
@@ -21,7 +21,7 @@ This project is currently a **Proof of Concept (PoC)** for an MCP server tailore
 *   Includes experimental support for automatic issue fixing based on build logs.
 
 **Vision & Future Work:**
-The long-term vision is to expand this MCP into a comprehensive toolkit for interacting with embedded devices, potentially integrating with home assistant platforms, and streamlining documentation access for ESP-IDF and related technologies. 
+The long-term vision is to expand this MCP into a comprehensive toolkit for interacting with embedded devices, potentially integrating with home assistant platforms, and streamlining documentation access for ESP-IDF and related technologies.
 
 We envision features such as:
 *   Broader ESP-IDF command support (e.g., `monitor`, `menuconfig` interaction if feasible).
@@ -31,15 +31,29 @@ We envision features such as:
 Your ideas and contributions are welcome! Please feel free to discuss them by opening an issue.
 
 
-### Install  
+### Install
 
-First, clone this MCP repository:  
+First, clone this MCP repository:
 
 ```bash
 git clone git@github.com:horw/esp-mcp.git
-```  
+```
 
-Then, configure it in your chatbot. 
+Then, install the dependencies. If you're using `uv` (recommended):
+
+```bash
+cd esp-mcp
+uv sync
+```
+
+Or if you're using `pip`:
+
+```bash
+cd esp-mcp
+pip install -e .
+```
+
+Then, configure it in your chatbot.
 
 The JSON snippet below is an example of how you might configure this `esp-mcp` server within a chatbot or an agent system that supports the Model Context Protocol (MCP). The exact configuration steps and format may vary depending on the specific chatbot system you are using. Refer to your chatbot's documentation for details on how to integrate MCP servers.
 
@@ -68,7 +82,9 @@ A few notes on the configuration:
 *   **`args`**:
     *   The first argument to `--directory` should be the absolute path to where you cloned the `esp-mcp` repository.
     *   If you're using `uv`, the arguments `run main.py` are appropriate. If you're using Python directly, you might only need `main.py` in the `args` list, and ensure your `command` points to the Python executable.
-*   **`IDF_PATH`**: This environment variable must point to the root directory of your ESP-IDF installation. ESP-IDF is Espressif's official IoT Development Framework. If you haven't installed it, please refer to the [official ESP-IDF documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/index.html) for installation instructions.
+*   **`IDF_PATH`**: (Optional) This environment variable can point to the root directory of your ESP-IDF installation. ESP-IDF is Espressif's official IoT Development Framework. If you haven't installed it, please refer to the [official ESP-IDF documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/index.html) for installation instructions.
+
+    **Note**: All MCP tools support an optional `idf_path` parameter. If provided, it will override the `IDF_PATH` environment variable for that specific operation. This allows different projects to use different ESP-IDF versions. If `idf_path` is not provided (or is empty), the tool will use the `IDF_PATH` environment variable. If both are empty, an error will be raised.
 
 ### Usage
 
@@ -80,12 +96,25 @@ Once the `esp-mcp` server is configured and running, your LLM or chatbot can int
 
 The MCP server will then execute the corresponding ESP-IDF commands (like `idf.py build`, `idf.py fullclean`, `idf.py flash`) based on the tools implemented in `main.py`.
 
+#### ESP-IDF Path Configuration
+
+All tools support an optional `idf_path` parameter that allows you to specify the ESP-IDF installation path for each operation:
+
+*   **Using environment variable** (default): If `IDF_PATH` is set in the configuration, all tools will use it by default.
+*   **Per-operation override**: You can specify `idf_path` for individual operations to use a different ESP-IDF version.
+*   **Empty configuration**: If `IDF_PATH` is left empty in the configuration, you must provide `idf_path` for each operation, allowing different projects to use different ESP-IDF versions.
+
+**Example usage:**
+*   Build with default IDF_PATH: `build_esp_project(project_path="/path/to/project")`
+*   Build with specific IDF_PATH: `build_esp_project(project_path="/path/to/project", idf_path="/custom/path/to/esp-idf")`
+*   Build with empty config (requires idf_path): `build_esp_project(project_path="/path/to/project", idf_path="/path/to/esp-idf")`
+
 The `result.gif` below shows an example interaction:
 
 ![Result](./result.gif)
 
 
-### Examples 
+### Examples
 
 
 1. Build and Flash
